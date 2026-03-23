@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="Med.Application/Med.Application.csproj" Id="498cb91c-b284-4756-ad0b-87d28f29ba8f" />
+    <Project Path="Med.Domain/Med.Domain.csproj" Id="7810e0f8-5270-4a84-a933-5c34b94722a3" />
+    <Project Path="Med.Infrastructure/Med.Infrastructure.csproj" Id="bbf4fc5c-5bab-49cd-b4b0-491d746cc233" />
+    <Project Path="Med.Persistence/Med.Persistence.csproj" Id="d9a79de7-f354-4f33-b06f-57edd16917c0" />
+    <Project Path="Med.Presentation/Med.Presentation.csproj" Id="9a4c7446-d05d-4686-b146-b96ee98226d6" />
+    <Project Path="Med.WebApi/Med.WebApi.csproj" Id="57a294ea-69c3-4bab-b091-e614949a54c0" />
+  </Folder>
+</Solution>
