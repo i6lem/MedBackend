@@ -6,7 +6,7 @@
         public TimeSpan HeureDebut { get; init; }
         public TimeSpan HeureFin { get; init; }
 
-        protected CreneauHoraire() { } // EF Core
+        protected CreneauHoraire() { }
 
         private CreneauHoraire(DateTime date, TimeSpan heureDebut, TimeSpan heureFin)
         {
@@ -15,7 +15,6 @@
             HeureFin = heureFin;
         }
 
-        // ✅ Seul point d'entrée — validation ici uniquement
         public static CreneauHoraire Create(
             DateTime date,
             TimeSpan heureDebut,

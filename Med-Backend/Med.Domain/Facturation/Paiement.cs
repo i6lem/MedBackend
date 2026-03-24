@@ -1,16 +1,15 @@
 ﻿using Med.Domain.Facturation.Enumerations;
-using System;
 
 namespace Med.Domain.Facturation
 {
-    internal class Paiement : BaseEntity
+    public class Paiement : BaseEntity
     {
         public decimal Montant { get; private set; }
         public ModePaiement Mode { get; private set; }
         public DateTime Date { get; private set; }
         public Guid FactureId { get; private set; }
 
-        protected Paiement() { } // EF Core
+        protected Paiement() { }
 
         private Paiement(decimal montant, ModePaiement mode, Guid factureId)
         {
@@ -21,7 +20,6 @@ namespace Med.Domain.Facturation
             FactureId = factureId;
         }
 
-        // ✅ Seul point d'entrée
         public static Paiement Create(decimal montant, ModePaiement mode, Guid factureId)
         {
             if (montant <= 0)

@@ -3,7 +3,8 @@
     public enum StatutFacture
     {
         EnAttente = 1,      // générée automatiquement
-        Payee = 2,          // paiement complet
-        Annulee = 3         // annulation
+        PartiellemntPayee = 2, // paiement partiel
+        Payee = 3,          // paiement complet
+        Annulee = 4         // annulation
     }
 }

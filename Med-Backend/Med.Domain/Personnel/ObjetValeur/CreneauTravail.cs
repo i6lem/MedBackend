@@ -47,7 +47,7 @@ namespace Med.Domain.Personnel.ObjetValeur
             if (heureDebut >= heureFin)
                 throw new ArgumentException("L'heure de début doit être avant l'heure de fin.");
 
-            return new CreneauHoraire(date, heureDebut, heureFin);
+            return CreneauHoraire.Create(date, heureDebut, heureFin);
         }
 
         public TimeSpan Duree => HeureFin - HeureDebut;

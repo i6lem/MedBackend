@@ -7,20 +7,18 @@ namespace Med.Domain.Personnel
     {
         public Guid CompteUtilisateurId { get; private set; }
         public Guid SecretaireId { get; private set; }
-        public InformationsProfessionnelles Informations { get; private set; }
+        public InformationsProfessionnelles? Informations { get; private set; }
         public Specialite Specialite { get; private set; }
-        public string NumeroINPE { get; private set; }
+        public string? NumeroINPE { get; private set; }
         public DateTime CreeLe { get; private set; }
 
-        private readonly List<CreneauTravail> _horaires = new();
-        private readonly List<TarifConsultation> _tarifs = new();
+        private readonly List<CreneauTravail> _horaires = [];
+        private readonly List<TarifConsultation> _tarifs = [];
 
-        public IReadOnlyCollection<CreneauTravail> Horaires
-            => _horaires.AsReadOnly();
-        public IReadOnlyCollection<TarifConsultation> Tarifs
-            => _tarifs.AsReadOnly();
+        public IReadOnlyCollection<CreneauTravail> Horaires => _horaires.AsReadOnly();
+        public IReadOnlyCollection<TarifConsultation> Tarifs => _tarifs.AsReadOnly();
 
-        protected Medecin() { } // EF Core
+        protected Medecin() { }
 
         private Medecin(
             Guid compteUtilisateurId,
@@ -51,20 +49,9 @@ namespace Med.Domain.Personnel
             return new Medecin(compteUtilisateurId, informations, specialite, numeroINPE);
         }
 
-        // US2 — assigner une secrétaire
-        public void AssignerSecretaire(Guid secretaireId)
-        {
-            if (secretaireId == Guid.Empty)
-                throw new ArgumentException("SecretaireId invalide.");
-
-            SecretaireId = secretaireId;
-        }
-
-        // US10 — médecin définit ses jours et horaires
         public void AjouterHoraire(CreneauTravail creneau)
         {
             ArgumentNullException.ThrowIfNull(creneau);
-
             var chevauchement = _horaires.Any(h =>
                 h.Jour == creneau.Jour &&
                 h.HeureDebut < creneau.HeureFin &&
@@ -73,7 +60,6 @@ namespace Med.Domain.Personnel
             if (chevauchement)
                 throw new InvalidOperationException(
                     $"Un créneau existe déjà ce jour ({creneau.Jour}).");
-
             _horaires.Add(creneau);
         }
 
@@ -83,15 +69,12 @@ namespace Med.Domain.Personnel
             if (creneau is null)
                 throw new InvalidOperationException(
                     $"Aucun horaire trouvé pour {jour}.");
-
             _horaires.Remove(creneau);
         }
 
-        // Médecin définit ses tarifs
         public void AjouterTarif(TarifConsultation tarif)
         {
             ArgumentNullException.ThrowIfNull(tarif);
-
             var existe = _tarifs.Any(t =>
                 t.TypeConsultation.Equals(
                     tarif.TypeConsultation,
@@ -100,7 +83,6 @@ namespace Med.Domain.Personnel
             if (existe)
                 throw new InvalidOperationException(
                     $"Un tarif existe déjà pour '{tarif.TypeConsultation}'.");
-
             _tarifs.Add(tarif);
         }
 
@@ -120,10 +102,11 @@ namespace Med.Domain.Personnel
                 typeConsultation, nouveauMontant, ancien.Devise));
         }
 
-        public void MettreAJourInformations(InformationsProfessionnelles nouvellesInfos)
+        public void AssignerSecretaire(Guid secretaireId)
         {
-            ArgumentNullException.ThrowIfNull(nouvellesInfos);
-            Informations = nouvellesInfos;
+            if (secretaireId == Guid.Empty)
+                throw new ArgumentException("SecretaireId invalide.");
+            SecretaireId = secretaireId;
         }
 
         public void ChangerSpecialite(Specialite specialite)
@@ -134,17 +117,21 @@ namespace Med.Domain.Personnel
             Specialite = specialite;
         }
 
-        // US13 — vérifier disponibilité
+        public void MettreAJourInformations(InformationsProfessionnelles nouvellesInfos)
+        {
+            ArgumentNullException.ThrowIfNull(nouvellesInfos);
+            Informations = nouvellesInfos;
+        }
+
         public bool EstDisponibleLe(JourSemaine jour)
             => _horaires.Any(h => h.Jour == jour);
 
-        // US15 — tarif pour facturation automatique
         public decimal? ObtenirTarif(string typeConsultation)
             => _tarifs.FirstOrDefault(t =>
                 t.TypeConsultation.Equals(
                     typeConsultation,
                     StringComparison.OrdinalIgnoreCase))?.Montant;
 
-        public string NomComplet => $"Dr. {Informations.NomComplet}";
+        public string NomComplet => $"Dr. {Informations?.NomComplet}";
     }
-} 
+}

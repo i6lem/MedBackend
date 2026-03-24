@@ -14,16 +14,13 @@ namespace Med.Domain.Facturation
         public DateTime CreeLe { get; private set; }
         public DateTime? PayeeLe { get; private set; }
 
-        private readonly List<Paiement> _paiements = new();
+        private readonly List<Paiement> _paiements = [];
         public IReadOnlyCollection<Paiement> Paiements => _paiements.AsReadOnly();
 
-        // Montant déjà payé
         public decimal MontantPaye => _paiements.Sum(p => p.Montant);
-
-        // Montant restant
         public decimal MontantRestant => MontantTotal - MontantPaye;
 
-        protected Facture() { } // EF Core
+        protected Facture() { }
 
         private Facture(Guid consultationId, Guid patientId, decimal montantTotal)
         {
@@ -35,7 +32,6 @@ namespace Med.Domain.Facturation
             CreeLe = DateTime.UtcNow;
         }
 
-        // ✅ Seul point d'entrée — US15
         public static Facture Create(
             Guid consultationId,
             Guid patientId,
@@ -51,7 +47,6 @@ namespace Med.Domain.Facturation
             return new Facture(consultationId, patientId, montantTotal);
         }
 
-        // US16 — secrétaire enregistre un paiement
         public void EnregistrerPaiement(decimal montant, ModePaiement mode)
         {
             if (Statut == StatutFacture.Payee)
@@ -64,11 +59,9 @@ namespace Med.Domain.Facturation
                 throw new ArgumentException(
                     $"Le montant dépasse le restant dû ({MontantRestant} DT).");
 
-            // ✅ Paiement.Create() au lieu de new()
             var paiement = Paiement.Create(montant, mode, Id);
             _paiements.Add(paiement);
 
-            // Mise à jour automatique du statut
             if (MontantRestant == 0)
             {
                 Statut = StatutFacture.Payee;
@@ -80,7 +73,6 @@ namespace Med.Domain.Facturation
             }
         }
 
-        // Annulation de la facture
         public void Annuler()
         {
             if (Statut == StatutFacture.Payee)
@@ -89,11 +81,9 @@ namespace Med.Domain.Facturation
             if (Statut == StatutFacture.Annulee)
                 throw new InvalidOperationException(
                     "La facture est déjà annulée.");
-
             Statut = StatutFacture.Annulee;
         }
 
-        // US17, US18
         public bool EstPayee => Statut == StatutFacture.Payee;
         public bool EstEnAttente => Statut == StatutFacture.EnAttente;
     }
